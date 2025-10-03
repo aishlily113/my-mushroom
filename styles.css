@@ -1,0 +1,304 @@
+:root{
+  --bg-1: #fff7fb;
+  --bg-2: #fffaf2;
+  --accent: #ffd6e8;
+  --muted: #68707d;
+  --card-bg: rgba(255,255,255,0.9);
+  --glass: rgba(255,255,255,0.7);
+  --blue-rb: #032B5C;
+  --shadow: 0 10px 30px rgba(20,20,30,0.08);
+  --radius: 18px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: radial-gradient(1200px 600px at 10% 10%, #ffeeff 0%, transparent 15%),
+              radial-gradient(1000px 500px at 90% 90%, #fffef0 0%, transparent 20%),
+              linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  color:#222;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:36px;
+  display:flex;
+  justify-content:center;
+}
+
+.page{
+  width:100%;
+  max-width:980px;
+  margin: 0 auto;
+}
+
+.hero{
+  text-align:center;
+  margin-bottom:28px;
+  padding:18px;
+}
+.hero h1{
+  font-size:clamp(20px, 3.3vw, 36px);
+  margin:0;
+  letter-spacing:0.6px;
+  line-height:1.05;
+}
+.subtitle{
+  margin-top:8px;
+  color:var(--muted);
+}
+
+/* Card stack */
+.card-area{ display:flex; justify-content:center; margin: 28px 0 36px; }
+.card-stack{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.nav-btn{
+  background:transparent;
+  border: none;
+  font-size:28px;
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  color:var(--blue-rb);
+  box-shadow:none;
+}
+.nav-btn:active{ transform:scale(.98) }
+
+.stack{
+  width:360px;
+  height:220px;
+  position:relative;
+  perspective:900px;
+}
+
+.card{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+  border-radius:var(--radius);
+  box-shadow: var(--shadow);
+  padding:18px;
+  transition: transform 380ms cubic-bezier(.2,.9,.16,1), opacity 300ms, box-shadow 300ms;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  cursor:pointer;
+  user-select:none;
+  outline: none;
+}
+
+/* stacking look */
+.card[data-pos="0"]{ transform: translateY(0) scale(1); z-index:40; opacity:1; }
+.card[data-pos="1"]{ transform: translateY(10px) scale(.98) rotateX(2deg); z-index:30; opacity:.95; }
+.card[data-pos="2"]{ transform: translateY(18px) scale(.96) rotateX(3deg); z-index:20; opacity:.85; }
+.card[data-pos="3"]{ transform: translateY(26px) scale(.94) rotateX(4deg); z-index:10; opacity:.7; }
+
+.card .title{ font-weight:600; font-size:18px; margin-bottom:8px; }
+.card p{ margin:0; color:#444; line-height:1.45; }
+.card .small{ color:var(--muted); font-size:13px; text-align:right; margin-top:12px; }
+
+/* Car track inside card */
+.car-track{
+  position:relative;
+  width:100%;
+  height:56px;
+  margin-top:12px;
+  overflow:hidden;
+  border-radius:10px;
+  background: linear-gradient(90deg, rgba(3,43,92,0.06), rgba(0,0,0,0.02));
+}
+.car{
+  position:absolute;
+  left:0;
+  top:6px;
+  height:44px;
+  width:220px;
+  display:flex;
+  align-items:center;
+  transform: translateX(-120%);
+  will-change: transform;
+}
+/* drive animation: JS sets --tx to px value */
+@keyframes drive {
+  from { transform: translateX(-120%); }
+  to   { transform: translateX(var(--tx, 120%)); }
+}
+.car.drive{
+  animation: drive 2500ms cubic-bezier(.12,.9,.24,1) forwards;
+}
+
+.car svg{ width:100%; height:100%; display:block; }
+
+.car-text{
+  opacity:0;
+  transform: translateY(6px);
+  transition: opacity 400ms ease, transform 420ms ease;
+  color:var(--blue-rb);
+  font-weight:600;
+  margin-top:10px;
+  font-size:14px;
+}
+.car-text.show{
+  opacity:1;
+  transform: translateY(0);
+}
+
+/* Slideshow */
+.slideshow-area{ margin-bottom:34px; }
+.slideshow{
+  background:var(--glass);
+  padding:16px;
+  border-radius:16px;
+  box-shadow: var(--shadow);
+}
+.slides-container{
+  position: relative;
+  aspect-ratio: 4 / 4;   /* ✅ keeps 4:4 no matter the width */
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.slide{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  opacity:0;
+  transition:opacity 900ms ease;
+  padding:14px;
+  background:linear-gradient(180deg, transparent, rgba(0,0,0,0.18));
+}
+.slide img{ width:100%; height:100%; object-fit:cover; display:block; }
+.slide .caption{
+  position:absolute;
+  left:18px;
+  bottom:18px;
+  color:#fff;
+  font-weight:600;
+  text-shadow:0 6px 20px rgba(0,0,0,0.35);
+  background: linear-gradient(90deg, rgba(0,0,0,0.25), rgba(0,0,0,0.1));
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:14px;
+}
+.slide.active{ opacity:1; position:relative; }
+
+.slideshow-controls{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin-top:12px;
+}
+.sm-btn{
+  background:transparent;
+  border: 1px solid rgba(0,0,0,0.06);
+  padding:8px 12px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+/* Typewriter + heart */
+.note-area{ margin:28px 0 48px; text-align:center; }
+.note{
+  background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.92));
+  padding:20px;
+  border-radius:16px;
+  box-shadow: var(--shadow);
+  display:flex;
+  align-items:center;
+  gap:18px;
+  justify-content:center;
+  flex-direction:column;
+}
+.typewriter{
+  width:100%;
+  max-width:780px;
+  font-size:16px;
+  color:#333;
+  text-align:left;
+  white-space:pre-wrap;
+  line-height:1.5;
+  min-height:120px;
+}
+.heart{
+  margin-top:8px;
+  width:56px;
+  height:56px;
+  display:grid;
+  place-items:center;
+}
+.heart-svg{ width:56px; height:56px; fill:#ff6b9a; transform-origin:center; opacity:0; transition:opacity 360ms; }
+.heart.pulse .heart-svg{
+  opacity:1;
+  animation: pulse 1200ms ease-in-out infinite;
+}
+@keyframes pulse{
+  0%{ transform:scale(.9); }
+  50%{ transform:scale(1.06); }
+  100%{ transform:scale(.9); }
+}
+
+/* footer */
+.credits{ text-align:center; margin-top:18px; color:var(--muted); font-size:14px; }
+
+/* small screens */
+@media (max-width:640px){
+  .stack{ width:290px; height:220px; }
+  .slides-container{ height:220px; }
+  .card{ padding:14px; }
+}
+/* ---------- SLIDESHOW + CAPTIONS ---------- */
+
+/* Each slide fills the container */
+.slides-container{
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Hide all slides by default */
+.slide{
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* so captions sit at the bottom */
+}
+
+/* Only the active slide is visible */
+.slide.active{
+  opacity: 1;
+  z-index: 2;
+  position: relative;
+}
+
+/* Caption styles */
+.slide .caption{
+  background: rgba(0,0,0,0.5);  /* dark translucent background */
+  color: #fff;                  /* white text */
+  font-size: 1rem;
+  padding: 8px 14px;
+  border-radius: 8px;
+  margin: 12px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 360ms ease, transform 360ms ease;
+}
+
+/* Caption becomes visible whenever the slide is active */
+.slide.active .caption{
+  opacity: 1;
+  transform: translateY(0);
+}
+/* ---------- END SLIDESHOW + CAPTIONS ---------- */
